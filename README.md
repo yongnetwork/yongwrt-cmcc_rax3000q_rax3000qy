@@ -1,93 +1,98 @@
-<img src="https://avatars.githubusercontent.com/u/53193414?s=200&v=4" alt="logo" width="200" height="200" align="right">
+![Yongwrt for CMCC RAX3000Q](https://www.getpicion.com/wp-content/uploads/2026/12/image-18.png)
 
-# Project ImmortalWrt
+# Yongwrt for CMCC RAX3000Q
 
-ImmortalWrt is a fork of [OpenWrt](https://openwrt.org), with more packages ported, more devices supported, default optimized profiles and localization modifications for mainland China users.<br/>
-Compared to upstream, we allow to use (non-upstreamable) modifications/hacks to provide better feature/performance/support.
+**简体中文** | [繁體中文](README.zh-TW.md) | [English](README.en.md)
 
-Default login address: http://192.168.1.1 or http://immortalwrt.lan, username: __root__, password: _none_.
+中国移动 RAX3000Q(IPQ5018)的 Yongwrt 固件源码，基于 [ImmortalWrt](https://github.com/immortalwrt/immortalwrt) openwrt-25.12 分支(上游提交 `3a0f609352e0`)。原 ImmortalWrt 说明见 [README-ImmortalWrt.md](README-ImmortalWrt.md)。
 
-## Download
-Built firmware images are available for many architectures and come with a package selection to be used as WiFi home router. To quickly find a factory image usable to migrate from a vendor stock firmware to ImmortalWrt, try the *Firmware Selector*.
+本仓库只有固件源码，不含 U-Boot。
 
-- [ImmortalWrt Firmware Selector](https://firmware-selector.immortalwrt.org/)
+**固件下载:<https://github.com/yongnetwork/yongwrt-cmcc_rax3000q/releases/latest>**
 
-If your device is supported, please follow the **Info** link to see install instructions or consult the support resources listed below.
+**刷机教程:<https://www.getpicion.com/archives/8952>**
 
-## Development
-To build your own firmware you need a GNU/Linux, BSD or macOS system (case sensitive filesystem required). Cygwin is unsupported because of the lack of a case sensitive file system.<br/>
+## 先看这里
 
-  ### Requirements
-  To build with this project, Debian 11 is preferred. And you need use the CPU based on AMD64 architecture, with at least 4GB RAM and 25 GB available disk space. Make sure the __Internet__ is accessible.
+这份固件只有**大分区版**(`cmcc_rax3000q-ubootmod`):原厂的 rootfs 和 rootfs_1(各 48 MiB)合成一个 96 MiB 的 rootfs。刷之前要先按教程刷入定制 U-Boot 和大分区表，**原厂分区表上不能刷**。教程里也有恢复原厂的完整步骤(已实测)。
 
-  The following tools are needed to compile ImmortalWrt, the package names vary between distributions.
+| 项目 | 参数 |
+| --- | --- |
+| SoC | Qualcomm IPQ5018,2 核 Cortex-A53 |
+| 内存 / 闪存 | 256 MiB / 128 MiB NAND |
+| 交换芯片 | Qualcomm QCA8337 |
+| 无线 | IPQ5018 2.4 GHz + QCN6122 5 GHz(ath11k) |
+| 网口 | WAN + LAN1-3,全千兆 |
+| 固件文件名 | `*-cmcc_rax3000q-ubootmod-*` |
 
-  - Here is an example for Debian/Ubuntu users:<br/>
-    - Method 1:
-      <details>
-        <summary>Setup dependencies via APT</summary>
+## 改动
 
-        ```bash
-        sudo apt update -y
-        sudo apt full-upgrade -y
-        sudo apt install -y ack antlr3 asciidoc autoconf automake autopoint binutils bison build-essential \
-          bzip2 ccache clang cmake cpio curl device-tree-compiler ecj fastjar flex gawk gettext gcc-multilib \
-          g++-multilib git gnutls-dev gperf haveged help2man intltool lib32gcc-s1 libc6-dev-i386 libelf-dev \
-          libglib2.0-dev libgmp3-dev libltdl-dev libmpc-dev libmpfr-dev libncurses-dev libpython3-dev \
-          libreadline-dev libssl-dev libtool libyaml-dev libz-dev lld llvm lrzsz mkisofs msmtp nano \
-          ninja-build p7zip p7zip-full patch pkgconf python3 python3-pip python3-ply python3-docutils \
-          python3-pyelftools qemu-utils re2c rsync scons squashfs-tools subversion swig texinfo uglifyjs \
-          upx-ucl unzip vim wget xmlto xxd zlib1g-dev zstd
-        ```
-      </details>
-    - Method 2:
-      ```bash
-      sudo bash -c 'bash <(curl -s https://build-scripts.immortalwrt.org/init_build_environment.sh)'
-      ```
+- **设备支持**:新增 `ipq5018-rax3000q.dts`(按原厂设备树核对网口、灯、按键)和大分区用的 `ipq5018-rax3000q-ubootmod.dts`,镜像定义 `cmcc_rax3000q-ubootmod`(96 MiB rootfs,单个 UBI)。
+- **MAC 地址**:这台机器的 ART 开头是空的，出厂 MAC 存在 TZPARAM 分区的 UBI 卷里。新增 `cmcc-tzparam.sh` 只读取 TZPARAM,LAN、WAN(LAN+1)、2.4G、5G 的地址都和原厂一致。TZPARAM / TZBAK 不会被写入。
+- **无线**:新增 `ipq-wifi-cmcc_rax3000q` 板级数据，取自原厂文件;校准数据从 ART 读取。
+- **升级**:`sysupgrade` 把单个 UBI 原地写入大分区 rootfs;`fw_printenv` / `fw_setenv` 可用。
+- **256 MiB 内存**:ath11k 数据通路的环形缓冲区改小;默认开启 zram 交换。
+- **默认主机名**:Yongwrt。
+- **内核模块源**:`CONFIG_KMODS_REPO` 选项让镜像里的 kmods 源指向自建仓库，见下文。
 
-  Note:
-  - Do everything as an unprivileged user, not root, without sudo.
-  - Using CPUs based on other architectures should be fine to compile ImmortalWrt, but more hacks are needed - No warranty at all.
-  - You must __not__ have spaces or non-ascii characters in PATH or in the work folders on the drive.
-  - If you're using Windows Subsystem for Linux (or WSL), removing Windows folders from PATH is required, please see [Build system setup WSL](https://openwrt.org/docs/guide-developer/build-system/wsl) documentation.
-  - Using macOS as the host build OS is __not__ recommended. No warranty at all. You can get tips from [Build system setup macOS](https://openwrt.org/docs/guide-developer/build-system/buildroot.exigence.macosx) documentation.
-  - For more details, please see [Build system setup](https://openwrt.org/docs/guide-developer/build-system/install-buildsystem) documentation.
+源码树里还有同一作者其他 qualcommax 机型(小米 AX3000 V1/V2、AX1800、AX6000、红米 AX5400、移动 MR3000D-CI 等)的改动。它们和 RAX3000Q 共用内核补丁，所以一起保留。
 
-  ### Quickstart
-  1. Run `git clone -b <branch> --single-branch --filter=blob:none https://github.com/immortalwrt/immortalwrt` to clone the source code.
-  2. Run `cd immortalwrt` to enter source directory.
-  3. Run `./scripts/feeds update -a` to obtain all the latest package definitions defined in feeds.conf / feeds.conf.default
-  4. Run `./scripts/feeds install -a` to install symlinks for all obtained packages into package/feeds/
-  5. Run `make menuconfig` to select your preferred configuration for the toolchain, target system & firmware packages.
-  6. Run `make` to build your firmware. This will download all sources, build the cross-compile toolchain and then cross-compile the GNU/Linux kernel & all chosen applications for your target system.
+## 实测
 
-  ### Related Repositories
-  The main repository uses multiple sub-repositories to manage packages of different categories. All packages are installed via the OpenWrt package manager called opkg. If you're looking to develop the web interface or port packages to ImmortalWrt, please find the fitting repository below.
-  - [LuCI Web Interface](https://github.com/immortalwrt/luci): Modern and modular interface to control the device via a web browser.
-  - [ImmortalWrt Packages](https://github.com/immortalwrt/packages): Community repository of ported packages.
-  - [OpenWrt Routing](https://github.com/openwrt/routing): Packages specifically focused on (mesh) routing.
-  - [OpenWrt Video](https://github.com/openwrt/video): Packages specifically focused on display servers and clients (Xorg and Wayland).
+已刷入闪存实测(2026-12-16):开机、WAN 和 LAN 千兆、两路无线、MAC、`fw_printenv`、U-Boot 网页刷大分区表时自动清零 BOOTCONFIG 都正常;从 Yongwrt 恢复原厂分区表、原厂固件、原厂 U-Boot 也走通了。还没测过保留配置的 `sysupgrade`。
 
-## Support Information
-For a list of supported devices see the [OpenWrt Hardware Database](https://openwrt.org/supported_devices)
-  ### Documentation
-  - [Quick Start Guide](https://openwrt.org/docs/guide-quick-start/start)
-  - [User Guide](https://openwrt.org/docs/guide-user/start)
-  - [Developer Documentation](https://openwrt.org/docs/guide-developer/start)
-  - [Technical Reference](https://openwrt.org/docs/techref/start)
+同一位置、同一套设备、同一个测速网站，宽带约 400/45 Mbps,路由模式:
 
-  ### Support Community
-  - Support Chat: group [@ctcgfw_openwrt_discuss](https://t.me/ctcgfw_openwrt_discuss) on [Telegram](https://telegram.org/).
-  - Support Chat: group [#immortalwrt](https://matrix.to/#/#immortalwrt:matrix.org) on [Matrix](https://matrix.org/).
+| 测速(下载 / 上传，Mbps) | Yongwrt | 原厂系统 |
+| --- | --- | --- |
+| 有线 | 397.67 / 50.22 | 395.52 / 48.51 |
+| 5 GHz(36 信道 160 MHz) | 208.41 / 45.38 | 416.35 / 44.93 |
+| 2.4 GHz(1 信道 20 MHz) | 104.75 / 44.45 | 202.55 / 45.21 |
 
-## License
-ImmortalWrt is licensed under [GPL-2.0-only](https://spdx.org/licenses/GPL-2.0-only.html).
+有线和原厂一样跑满宽带，下载时路由器 CPU 占用 31-40%。无线比原厂慢：原厂的无线数据交给 NSS 处理，Yongwrt 的无线走 CPU。测试时 CPU 并没有跑满，原因还没查清。每项只测了一次，2.4G 受干扰影响大，仅供参考。
 
-## Acknowledgements
-<table>
-  <tr>
-    <td><a href="https://dlercloud.com/"><img src="https://user-images.githubusercontent.com/22235437/111103249-f9ec6e00-8588-11eb-9bfc-67cc55574555.png" width="183" height="52" border="0" alt="Dler Cloud"></a></td>
-    <td><a href="https://www.jetbrains.com/"><img src="https://resources.jetbrains.com/storage/products/company/brand/logos/jb_square.png" width="120" height="120" border="0" alt="JetBrains Black Box Logo logo"></a></td>
-    <td><a href="https://sourceforge.net/"><img src="https://sourceforge.net/sflogo.php?type=17&group_id=3663829" alt="SourceForge" width=200></a></td>
-  </tr>
-</table>
+## 编译
+
+需要 Linux 编译环境，依赖和 ImmortalWrt 官方要求相同。
+
+```sh
+git clone https://github.com/yongnetwork/yongwrt-cmcc_rax3000q.git
+cd yongwrt-cmcc_rax3000q
+./scripts/feeds update -a
+./scripts/feeds install -a
+cp cmcc_rax3000q.diffconfig .config
+make defconfig
+make download -j8
+make -j$(nproc) IGNORE_ERRORS=m
+```
+
+产物在 `bin/targets/qualcommax/ipq50xx/`:
+
+- `*-initramfs-uImage.itb`:内存启动用
+- `*-squashfs-factory.ubi`:在定制 U-Boot 网页里首次刷入用
+- `*-squashfs-sysupgrade.bin`:在系统里升级用
+
+关于 `cmcc_rax3000q.diffconfig`:
+
+- 它开了 `CONFIG_ALL_KMODS`,会把全部内核模块都编出来，耗时很长。只想要固件镜像的话，删掉这一行。
+- 有几个 NSS 相关的模块编译不过，所以要加 `IGNORE_ERRORS=m` 跳过。
+- `CONFIG_KMODS_REPO` 指向作者发布的内核模块源。只有内核 vermagic 完全一致的固件(`f0ff71b4…`)才能装那里的模块。自己编的固件 vermagic 一般不同，请删掉这一行，或者改成你自己的源。发布脚本是 [scripts/publish-kmods.sh](scripts/publish-kmods.sh)。
+
+当时编译用的 feeds 版本:
+
+| feed | 提交 |
+| --- | --- |
+| packages | `84bd86384928` |
+| luci | `d6167ea0645c` |
+| routing | `cc66db23430a` |
+| telephony | `2618106d5846` |
+
+## 默认设置
+
+- 管理地址 `192.168.1.1`,用户 `root`,无密码
+- 主机名 `Yongwrt`
+- Wi-Fi 默认没有密码，刷完请先设置
+
+## 许可
+
+和 OpenWrt / ImmortalWrt 一样，以 GPL-2.0 发布，见 [COPYING](COPYING)。
