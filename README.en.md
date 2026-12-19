@@ -1,14 +1,14 @@
-![Yongwrt for CMCC RAX3000Q](https://www.getpicion.com/wp-content/uploads/2026/12/image-18.png)
+![Yongwrt for CMCC RAX3000Q / RAX3000QY](https://www.getpicion.com/wp-content/uploads/2026/12/image-9.png)
 
-# Yongwrt for CMCC RAX3000Q
+# Yongwrt for CMCC RAX3000Q / RAX3000QY
 
 [简体中文](README.md) | [繁體中文](README.zh-TW.md) | **English**
 
-Yongwrt firmware source for the China Mobile (CMCC) RAX3000Q (IPQ5018), based on the [ImmortalWrt](https://github.com/immortalwrt/immortalwrt) openwrt-25.12 branch (upstream commit `3a0f609352e0`). The original ImmortalWrt readme is in [README-ImmortalWrt.md](README-ImmortalWrt.md).
+Yongwrt firmware source for the China Mobile (CMCC) RAX3000Q / RAX3000QY (IPQ5018), based on the [ImmortalWrt](https://github.com/immortalwrt/immortalwrt) openwrt-25.12 branch (upstream commit `3a0f609352e0`). The original ImmortalWrt readme is in [README-ImmortalWrt.md](README-ImmortalWrt.md).
 
 This repository holds the firmware source only. It does not include U-Boot.
 
-**Firmware downloads: <https://github.com/yongnetwork/yongwrt-cmcc_rax3000q/releases/latest>**
+**Firmware downloads: <https://github.com/yongnetwork/yongwrt-cmcc_rax3000q_rax3000qy/releases/latest>**
 
 **Flashing guide (Chinese): <https://www.getpicion.com/archives/8952>**
 
@@ -56,8 +56,8 @@ Wired fills the line just like stock, with 31-40% router CPU during the download
 You need a Linux build host with the same dependencies ImmortalWrt requires.
 
 ```sh
-git clone https://github.com/yongnetwork/yongwrt-cmcc_rax3000q.git
-cd yongwrt-cmcc_rax3000q
+git clone https://github.com/yongnetwork/yongwrt-cmcc_rax3000q_rax3000qy.git
+cd yongwrt-cmcc_rax3000q_rax3000qy
 ./scripts/feeds update -a
 ./scripts/feeds install -a
 cp cmcc_rax3000q.diffconfig .config

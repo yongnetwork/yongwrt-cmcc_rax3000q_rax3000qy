@@ -1,14 +1,14 @@
-![Yongwrt for CMCC RAX3000Q](https://www.getpicion.com/wp-content/uploads/2026/12/image-18.png)
+![Yongwrt for CMCC RAX3000Q / RAX3000QY](https://www.getpicion.com/wp-content/uploads/2026/12/image-9.png)
 
-# Yongwrt for CMCC RAX3000Q
+# Yongwrt for CMCC RAX3000Q / RAX3000QY
 
 **简体中文** | [繁體中文](README.zh-TW.md) | [English](README.en.md)
 
-中国移动 RAX3000Q(IPQ5018)的 Yongwrt 固件源码，基于 [ImmortalWrt](https://github.com/immortalwrt/immortalwrt) openwrt-25.12 分支(上游提交 `3a0f609352e0`)。原 ImmortalWrt 说明见 [README-ImmortalWrt.md](README-ImmortalWrt.md)。
+中国移动 RAX3000Q / RAX3000QY(IPQ5018)的 Yongwrt 固件源码，基于 [ImmortalWrt](https://github.com/immortalwrt/immortalwrt) openwrt-25.12 分支(上游提交 `3a0f609352e0`)。原 ImmortalWrt 说明见 [README-ImmortalWrt.md](README-ImmortalWrt.md)。
 
 本仓库只有固件源码，不含 U-Boot。
 
-**固件下载:<https://github.com/yongnetwork/yongwrt-cmcc_rax3000q/releases/latest>**
+**固件下载:<https://github.com/yongnetwork/yongwrt-cmcc_rax3000q_rax3000qy/releases/latest>**
 
 **刷机教程:<https://www.getpicion.com/archives/8952>**
 
@@ -56,8 +56,8 @@
 需要 Linux 编译环境，依赖和 ImmortalWrt 官方要求相同。
 
 ```sh
-git clone https://github.com/yongnetwork/yongwrt-cmcc_rax3000q.git
-cd yongwrt-cmcc_rax3000q
+git clone https://github.com/yongnetwork/yongwrt-cmcc_rax3000q_rax3000qy.git
+cd yongwrt-cmcc_rax3000q_rax3000qy
 ./scripts/feeds update -a
 ./scripts/feeds install -a
 cp cmcc_rax3000q.diffconfig .config
